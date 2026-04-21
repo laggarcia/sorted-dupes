@@ -17,6 +17,7 @@ import subprocess
 import sys
 import re
 
+
 def main():
     """
     Executes fdupes, handles output as bytes to avoid enconding crashes,
@@ -57,28 +58,29 @@ def main():
 
     # Split the output into chunks anywhere there is a blank line
     # Make sure to split using byte-strings
-    chunks = output_bytes.split(b'\n\n')
+    chunks = output_bytes.split(b"\n\n")
 
     parsed_chunks = []
 
     for chunk in chunks:
         # Decode individual chunks, replacing characters that aren't valid UTF-8
         # This prevents the script from crashing on special characters
-        text_chunk = chunk.decode('utf-8', errors='replace')
+        text_chunk = chunk.decode("utf-8", errors="replace")
 
         # fdupes -S starts chunks with the size, e.g., "1024 bytes each:"
         # We extract that number to use as our sorting key
-        match = re.search(r'^(\d+)', text_chunk)
+        match = re.search(r"^(\d+)", text_chunk)
         if match:
             size = int(match.group(1))
-            parsed_chunks.append({'size': size, 'text': text_chunk})
+            parsed_chunks.append({"size": size, "text": text_chunk})
 
     # Sort the list of dictionaries natively by the 'size' integer
-    parsed_chunks.sort(key=lambda x: x['size'])
+    parsed_chunks.sort(key=lambda x: x["size"])
 
     # Print the sorted chunks back out with a blank line between them
     for item in parsed_chunks:
-        print(item['text'] + '\n')
+        print(item["text"] + "\n")
+
 
 if __name__ == "__main__":
     main()
