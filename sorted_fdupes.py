@@ -2,8 +2,9 @@
 """
 A utility script to sort 'fdupes' output by file size.
 
-This module executes the 'fdupes' command-line tool, parses the resulting
-text blocks of duplicate files, and sorts them numerically by their byte size.
+This module executes the 'fdupes' command-line tool on a list of directories
+provided after a '--' delimiter, parses the resulting text blocks of duplicate
+files, and sorts them numerically by their byte size.
 This helps in identifying the largest space-consuming duplicates first.
 
 It also handles potential UnicodeDecodeErrors by processing fdupes
@@ -21,15 +22,21 @@ def main():
     Executes fdupes, handles output as bytes to avoid enconding crashes,
     sorts chunks by size, and prints them to stdout.
     """
-    # Set target directory from arguments, default to current directory
-    target_dir = sys.argv[1] if len(sys.argv) > 1 else "."
+    # Set target directory from arguments after '--' delimiter
+    # Default to current directory
+    if "--" in sys.argv:
+        target_dirs = (
+            sys.argv[sys.argv.index("--") + 1 :]
+            if len(sys.argv) > sys.argv.index("--") + 1
+            else ["."]
+        )
+    else:
+        target_dirs = ["."]
 
     try:
         # Run fdupes with recursive (-r) and size (-S) flags
         result = subprocess.run(
-            ['fdupes', '-r', '-S', target_dir],
-            stdout=subprocess.PIPE,
-            check=True
+            ["fdupes", "-r", "-S"] + target_dirs, stdout=subprocess.PIPE, check=True
         )
     except FileNotFoundError:
         print("Error: 'fdupes' does not seem to be installed.")
