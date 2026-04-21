@@ -41,12 +41,19 @@ def main():
     except FileNotFoundError:
         print("Error: 'fdupes' does not seem to be installed.")
         sys.exit(1)
+    except subprocess.CalledProcessError as e:
+        # fdupes exits with 1 if no duplicates are found
+        if e.returncode == 1:
+            print("No duplicates found.")
+            sys.exit(0)
+        print(f"Error running fdupes: {e}")
+        sys.exit(1)
 
     output_bytes = result.stdout.strip()
 
     if not output_bytes:
         print("No duplicates found.")
-        return
+        sys.exit(0)
 
     # Split the output into chunks anywhere there is a blank line
     # Make sure to split using byte-strings
